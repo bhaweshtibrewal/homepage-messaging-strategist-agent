@@ -1,0 +1,12 @@
+{
+  "name": "homepage-messaging-strategist-agent",
+  "description": "Writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy. Use it to plan or rewrite a homepage, fix a hero, brief a copywriter or audit why visitors do not get it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent",
+  "repository": "https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent",
+  "license": "Apache-2.0",
+  "keywords": ["marketing", "agent skill", "xtarvrse"]
+}

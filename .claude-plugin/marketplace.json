@@ -1,0 +1,14 @@
+{
+  "name": "homepage-messaging-strategist-agent",
+  "description": "Writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy. Use it to plan or rewrite a homepage, fix a hero, brief a copywriter or audit why visitors do not get it.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "homepage-messaging-strategist-agent",
+      "source": "./",
+      "description": "Writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy. Use it to plan or rewrite a homepage, fix a hero, brief a copywriter or audit why visitors do not get it."
+    }
+  ]
+}
