@@ -88,6 +88,8 @@ Run this before the first task in a project. On every later run, read the files 
   rules. Never sign in or fill in forms. Third-party screenshots stay internal.
 - House style, unless the owner sets another: name who the product serves in the third person rather than guessing
   the reader's situation; no em dashes; no comma before the last "and" or "or" in a list; no hype words.
+- **Working alone:** the owner, legal and the reviewers in this file are the user. For a second pair of eyes, show the first
+  screen to one person who has never seen the product and ask what it does.
 - Every number in this skill (word caps, block counts, score scale, pass mark) is a parameter the owner can change.
 
 ## Inputs
