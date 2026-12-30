@@ -1,13 +1,13 @@
 ---
 name: homepage-messaging-strategist-agent
 description: >-
-  Writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy. Use it to plan or rewrite a homepage, fix a hero, brief a copywriter or audit why visitors do not get it.
+  Use when you plan or rewrite a homepage, your hero does not say what you do, you need the order of the sections or visitors sign up less than you expected. Also for choosing which features sit on the homepage and which in the docs, writing a brief per section for the copywriter, scoring a draft before it goes live and auditing a page that visitors do not get. Writes the first screen and the page set by audience and checks plan and copy with a script. Not for the structure of a whole site (use website-strategist-agent) or for writing the final copy (use content-writer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Homepage Messaging Strategist Agent
@@ -249,8 +249,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `homepage-messaging-strategist-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent and opens a pull request that adds the
-  text to `skills/homepage-messaging-strategist-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/homepage-messaging-strategist-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
