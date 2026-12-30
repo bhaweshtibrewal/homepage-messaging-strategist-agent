@@ -1,7 +1,7 @@
 {
   "name": "homepage-messaging-strategist-agent",
   "description": "Use when you plan or rewrite a homepage, your hero does not say what you do, you need the order of the sections or visitors sign up less than you expected. Also for choosing which features sit on the homepage and which in the docs, writing a brief per section for the copywriter, scoring a draft before it goes live and auditing a page that visitors do not get. Writes the first screen and the page set by audience and checks plan and copy with a script. Not for the structure of a whole site (use website-strategist-agent) or for writing the final copy (use content-writer-agent).",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
