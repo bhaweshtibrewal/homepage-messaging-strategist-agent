@@ -431,11 +431,20 @@ def count(text: list[str], n: int, unit: str) -> int:
 NO_NAME = set("the for and one line text words word max about with characters their your you what why from this that how short long new page".split())
 
 
+def numbered(text: str) -> dict[str, set[str]]:
+    """"Field 7" is another field than "Field 8": the numbers behind each word. The number of a limit is none of them."""
+    out = {}
+    for m in re.finditer(rf"([^\W\d_]{{3,}}) ?(\d{{1,3}})\b(?![.,]\d)(?![ -]?{UNIT})", text, re.I):
+        out.setdefault(fold(m[1]), set()).add(m[2])
+    return out
+
+
 def counted(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
     """Every text with a limit against its real count: what is over it, and what to print. First the limits in their files, then those in its label."""
     fix, say, texts, asked, over, fits = [], [], labelled(draft), set(), set(), set()
     own = [limits(label) for _, label, _ in texts]
     names = [{w for w in words(re.sub(r"\d+", " ", re.sub(r"\(.*", "", label))) if len(w) > 2} - NO_NAME for _, label, _ in texts]
+    which = [numbered(re.sub(r"\(.*", "", label)) for _, label, _ in texts]
 
     def hold(i, kind, n, unit, who):
         no, label, text = texts[i]
@@ -460,7 +469,8 @@ def counted(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
                 for i, name in enumerate(names):
                     at = {x: min(abs(a - start - w.end()) if w.end() <= a - start else w.start() + start - b for w in ws) for x in name
                           if (ws := [w for w in re.finditer(r"[^\W\d_]{3,}", line[start:end]) if (y := fold(w[0])) == x or min(len(x), len(y)) > 3 and (x.startswith(y) or y.startswith(x))])}
-                    if at and len(at) * 2 > len(name):
+                    there = numbered(line[start:end])
+                    if at and len(at) * 2 > len(name) and not any(w in there and not n_ & there[w] for w, n_ in which[i].items()):
                         near[i] = min(at.values())
                 hits = [i for i in near if near[i] == min(near.values())]
                 for i in hits:

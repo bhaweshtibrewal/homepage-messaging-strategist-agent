@@ -4,6 +4,7 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 
 ## Unreleased
 
+- Fixed: `scripts/check_draft.py` held the limit of one numbered field against another one ("Field 7" against "Field 8").
 - Changed: the instructions read on each job fit in 1,800 characters: how to work in one paragraph, six things to look for and when to use a tool. Rules for style are gone.
 - Changed: a note to you never stands inside a text to send or paste.
 - Changed: the page is walked through as each kind of customer it invites, and the whole price a buyer ends up with stands on it.

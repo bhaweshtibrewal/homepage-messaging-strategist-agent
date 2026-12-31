@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PLACES = [HERE.parent / "modules" / "scripts", *HERE.parent.glob("skills/*/scripts")]
 
 
-CHECK_DRAFT = "cef368957fad020c9934e1e8682e445da08e5d27d3b1023302ca0b4bfa834fd4"  # sha256 of the shared check_draft.py
+CHECK_DRAFT = "1a764861f62b13f50474d75cd5937e8b15a6ef10545671b1a5dd5aa63b5bcaa2"  # sha256 of the shared check_draft.py
 
 
 def load(name):
@@ -293,6 +293,14 @@ def test_a_limit_in_the_label_is_counted():
         expect(0, ["COUNTED", "27 words", "No FIX"], draft(good))
     expect(0, ['"Flyer": 27 words, 27 (its label)', '"Flyer": 27 words, at most 30 (its label)'], draft(f"**Flyer (27 words, max 30):**\n{LONG}"))
     expect(0, ["No FIX"], draft("**Marta's part:** her line has a hard limit of 5 words, so she cuts it herself."))
+
+
+def test_a_limit_of_field_7_is_not_held_against_field_8():
+    form = "Field 7. What do you do? One sentence. Max 140 characters including spaces.\n\nField 8. Text for the programme. Max 60 words.\n"
+    both = f"**Field 7 (max 140 characters)**\n\nWe mend chairs.\n\n**Field 8 (max 60 words)**\n\n{LONG} {LONG}\n"
+    expect(0, ['"Field 7": 15 characters, at most 140', '"Field 8": 54 words, at most 60', "No FIX"], draft(both, form_txt=form))
+    expect(1, ['"Field 7" is 127 characters, form.txt says at most 100'], draft(f"**Field 7**\n\n{LONG}\n\n**Field 8**\n\nWe mend chairs.\n", form_txt=form.replace("140", "100")))
+    expect(1, ["is 27 words, note.txt says at most 20"], draft(f"**Flyer 80 words**\n\n{LONG}\n", note_txt="The flyer: max 20 words.\n"))
 
 
 def test_a_limit_in_their_files_is_counted():
