@@ -10,8 +10,8 @@
       "sha256": "dd9b4a5337cc6f66c9cabb1390eafcb7da7fcfb17495194c0fd6ffb94809918f"
     },
     "check_draft": {
-      "version": "2.1.1",
-      "sha256": "bcbc11c6403d65af522eb19a13255cb1db3734071f724e783fc5ca0f0c7c73ff"
+      "version": "2.1.2",
+      "sha256": "195d80b3c897aaf44bab1e31d047317d3d04163e2946b858a3b4a90963fcae00"
     }
   }
 }

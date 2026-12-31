@@ -2,9 +2,12 @@
 """The last step before you show a draft: does a name, number, date, quote or address in it go against what they gave you?
 Standard library only, reads only, no network. This one file is the same in every agent that carries it: a test compares its sha256.
 
-    python3 check_draft.py draft.md input/                  files or folders: .txt .md .csv .html .eml .json .docx
+    python3 check_draft.py draft.md mail.txt list.csv       the files you name
+    python3 check_draft.py draft.md input/                  a folder: only .txt .md .csv .html .eml .json .docx in it and below it. Nothing
+                                                            whose name or folder starts with a dot, no links to files elsewhere
     python3 check_draft.py draft.md mail.txt work.txt       work.txt, only when you want it: sums to check, one in a line
 
+READ   lists each file it has read. NOT READ names what it left out.
 FIX    looks like a slip: a name or number one letter or digit away from theirs, a wrong weekday, a wrong sum, words put into
        somebody's mouth, an address nobody gave you. Mend the draft, run again.
 YOURS  is in no file and no simple sum of them, so it comes from you: your price, your date, a longer sum. Nothing to mend if it is
@@ -355,18 +358,50 @@ def check(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
     return fix, own
 
 
+KINDS = {".txt", ".md", ".csv", ".html", ".eml", ".json", ".docx"}
+
+
+def in_folder(folder: Path, own: Path) -> tuple[list[Path], list[Path]]:
+    """The files of a folder that are read and those that are left out, without the draft itself. A link counts as the file it leads to."""
+    take, leave, root = [], [], folder.resolve()
+    for p in sorted(folder.rglob("*")):
+        if any(x.startswith(".") for x in p.relative_to(folder).parts) or not (p.is_file() or p.is_symlink()) or p.is_symlink() and p.is_dir():
+            continue
+        try:
+            real = p.resolve()
+        except (OSError, RuntimeError):  # a link that leads to itself
+            real = Path("/")
+        if real == own:
+            continue
+        inside = real.is_file() and real.is_relative_to(root) and not any(x.startswith(".") for x in real.relative_to(root).parts)
+        (take if inside and {p.suffix.lower(), real.suffix.lower()} <= KINDS else leave).append(p)
+    return take, leave
+
+
+def show(path) -> str:
+    """A file name without line ends or terminal codes."""
+    return "".join(c if c.isprintable() else "?" for c in str(path))
+
+
 def main(argv=None) -> int:
     args = [a for a in (sys.argv[1:] if argv is None else argv) if a != "--from"]
     if len(args) < 2 or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0 if args[:1] in (["-h"], ["--help"]) else 2
-    texts, unread, own = {}, [], Path(args[0]).resolve()
-    for a in args[1:]:
-        for p in sorted(x for x in Path(a).rglob("*") if x.is_file() and not x.name.startswith(".") and x.resolve() != own) if Path(a).is_dir() else [Path(a)]:
+    texts, unread, missed = {}, [], 0
+    for a in map(Path, args[1:]):
+        take, leave = in_folder(a, Path(args[0]).resolve()) if a.is_dir() else ([a], [])
+        for p in take:
             try:
                 texts[str(p)] = cells(read(p)) if p.suffix.lower() == ".csv" else read(p)
             except (OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
-                unread.append(f"{p.name}: {e.strerror if isinstance(e, OSError) else e}")
+                missed += 1
+                unread.append(f"{show(p.name)}: {e.strerror if isinstance(e, OSError) else e}")
+        if leave:
+            missed, leave = missed + len(leave), [show(p.relative_to(a)) for p in leave]
+            unread.append(f"{', '.join(leave[:20])}{f' and {len(leave) - 20} more' if len(leave) > 20 else ''}: not a kind of file I open in a folder, or a link to another place")
+    if texts:
+        print("READ  " + ", ".join(map(show, texts)))
     for u in unread:
         print(f"NOT READ  {u}" + ("" if "No such" in u else ". Copy its text into a .txt file"))
     try:
@@ -392,7 +427,7 @@ def main(argv=None) -> int:
     if f.yours:
         print("YOURS, from work.txt: " + "; ".join(f.yours))
     print(f"{len(seen)} FIX. Mend the draft and run me again." if seen else
-          f"No FIX against {len(texts)} files. " + (f"But {len(unread)} could not be read: read those yourself." if unread else "Show it."))
+          f"No FIX against {len(texts)} files. " + (f"But {missed} could not be read: read those yourself." if unread else "Show it."))
     return 1 if seen or unread else 0
 
 

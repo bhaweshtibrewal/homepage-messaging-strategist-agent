@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PLACES = [HERE.parent / "modules" / "scripts", *HERE.parent.glob("skills/*/scripts")]
 
 
-CHECK_DRAFT = "bcbc11c6403d65af522eb19a13255cb1db3734071f724e783fc5ca0f0c7c73ff"  # sha256 of the shared check_draft.py
+CHECK_DRAFT = "195d80b3c897aaf44bab1e31d047317d3d04163e2946b858a3b4a90963fcae00"  # sha256 of the shared check_draft.py
 
 
 def load(name):
@@ -238,6 +238,42 @@ def test_the_draft_is_no_source_for_itself():
         with contextlib.redirect_stdout(out):
             assert m.main([d + "/draft.md", d]) == 0
         assert "YOURS, in none of their files: 4,400." in out.getvalue()
+
+
+def test_a_folder_gives_only_texts_that_belong_to_it():
+    m = load("check_draft")
+    if not m:
+        return
+    with tempfile.TemporaryDirectory() as d:
+        root, away = pathlib.Path(d, "job"), pathlib.Path(d, "away")
+        for name in ("job/mail.txt", "job/sub/more.MD", "job/list.csv", "job/page.html", "job/m.eml", "job/x.json", "job/.env", "job/.git/config.txt", "job/sub/.keys/k.txt", "job/.hidden.txt",
+                     "job/id_rsa", "job/key.pem", "job/run.py", "job/scan.pdf", "away/secret.txt", "job/bad\x1b[2J\nname.txt"):
+            pathlib.Path(d, name).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(d, name).write_text("Kestrelmoor pays 7,341 EUR." if name.startswith("away") or "/." in name or name.endswith(("rsa", "pem", "py")) else MAIL)
+        (root / "link.txt").symlink_to(away / "secret.txt")
+        (root / "inside.txt").symlink_to(root / ".env")
+        (root / "folder").symlink_to(away)
+        (root / "round.txt").symlink_to(root / "round.txt")
+        (root / "draft.md").write_text("You get 7,341 EUR.")
+        opened, read = [], m.read
+        m.read = lambda p: opened.append(pathlib.Path(p).name) or read(p)
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = m.main([str(root / "draft.md"), str(root)])
+        finally:
+            m.read = read
+        out = out.getvalue()
+        assert set(opened) == {"draft.md", "mail.txt", "more.MD", "list.csv", "page.html", "m.eml", "x.json", "bad\x1b[2J\nname.txt"}, opened
+        said = next(x for x in out.splitlines() if x.startswith("READ  "))
+        assert all(n in said for n in ("mail.txt", "sub/more.MD", "list.csv", "page.html", "m.eml", "x.json")) and "draft" not in said and "link" not in said and "\x1b" not in out, out
+        left = next(x for x in out.splitlines() if x.startswith("NOT READ"))
+        assert all(n in left for n in ("scan.pdf", "id_rsa", "key.pem", "run.py", "link.txt", "inside.txt")) and ".env" not in out and ".hidden" not in out and "secret" not in out, out
+        assert code == 1 and "YOURS, in none of their files: 7,341" in out and "could not be read" in out and "Show it" not in out, out
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            m.main([str(root / "draft.md"), str(root / "run.py")])  # a file that somebody names is read
+        assert "READ  " in out.getvalue() and "run.py" in out.getvalue() and "7,341" not in out.getvalue(), out.getvalue()
 
 
 def test_the_check_program_is_the_one_from_the_engine():

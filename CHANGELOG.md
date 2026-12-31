@@ -9,7 +9,7 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 - New: it lists what a stranger still lacks to act, such as the town, the postcode or who pays when something goes wrong.
 - New: when somebody is in danger, the full answer to each person stands before the page, with the orders and ads it already reached.
 - Fixed: `first_screen.py` held an invisible character, so an installer that looks for such characters refused it. What the script does is the same.
-- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. It does not see what is missing or whether the advice is good.
+- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. In a folder it opens only .txt, .md, .csv, .html, .eml, .json and .docx files, nothing whose name or folder starts with a dot and no link to a file elsewhere. It prints which files it has read. It does not see what is missing or whether the advice is good.
 - Changed: each promise and number is checked on every page, not only on the homepage. False or never tested: it goes out.
 - Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
 - Changed: the worked example is as short as the answer should be.
