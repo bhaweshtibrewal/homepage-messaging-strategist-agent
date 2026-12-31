@@ -19,24 +19,9 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Homepage Messaging Strategist Agent** is a free, open-source AI agent skill. It writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Homepage Messaging Strategist Agent** is a free, open-source AI agent skill. It makes a homepage say what this is, for whom and what happens next, in words no rival can use. It starts from your page as it stands. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-**Cover your logo. Could this be any of your rivals?** The script reads your page and theirs and shows which words only you say:
-
-```text
-$ python3 first_screen.py before.html --what "repair shop software" --against rival-one.html rival-two.html
-  FIX   'repair shop software' is not said: repair, shop, software missing
-  FIX   the button 'Get started' does not say what happens
-Most of you say on the first screen: one, bike, manage, customers, and, parts, place, save, time
-  FIX   with your logo covered, this could be any of them
-```
-
-Shortened, from the invented sites in `examples/site/`. Then the agent fills a card of eight lines from your own page and writes six
-first lines, for example "Photograph the worn part. Get the part number." After that the same check names six words that no rival
-has. **It uses the network** only for the addresses you name, and saved pages work too. It reads words, not pictures or layout. It
-cannot tell if a claim is true.
 
 <h3>Two strangers read the first screen</h3>
 
@@ -64,11 +49,23 @@ Each group of buyers gets its own page and the campaigns that lead to it.
 
 **What it won't do:** the structure of a whole site (use the [Website Strategist Agent](https://github.com/bhaweshtibrewal/website-strategist-agent)) or writing the final copy (use the [Content Writer Agent](https://github.com/bhaweshtibrewal/content-writer-agent)).
 
-**What the scripts do not see:** `first_screen.py` guesses where the first screen ends and reads no pictures. `homepage_check.py` looks for a fixed list of English words, so it does not see hype in other words ("effortlessly") or in another language.
-It cannot tell if a claim is true or if a reader understands the first line: that needs a cold read by a person.
-
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+**Cover your logo. Could this be any of your rivals?** The script reads your page and theirs and shows which words only you say:
+
+```text
+$ python3 first_screen.py before.html --what "repair shop software" --against rival-one.html rival-two.html
+  FIX   'repair shop software' is not said: repair, shop, software missing
+  FIX   the button 'Get started' does not say what happens
+Most of you say on the first screen: one, bike, manage, customers, and, parts, place, save, time
+  FIX   with your logo covered, this could be any of them
+```
+
+Shortened, from the invented sites in `examples/site/`. Then the agent fills a card of eight lines from your own page and writes six
+first lines, for example "Photograph the worn part. Get the part number." After that the same check names six words that no rival
+has. **It uses the network** only for the addresses you name, and saved pages work too. It reads words, not pictures or layout. It
+cannot tell if a claim is true.
 
 1. **What a stranger reads.** Heading, line, buttons and search result as they arrive, with what to fix.
 2. **What only you say.** Your first screen beside two to four rivals, in any language with spaces.
@@ -79,6 +76,9 @@ It cannot tell if a claim is true or if a reader understands the first line: tha
 7. **The Cold Read.** Three questions for two real people and the message to send them.
 
 It writes finished text, a plan and a list of what still needs proof. It never changes your site.
+
+**What the scripts do not see:** `first_screen.py` guesses where the first screen ends and reads no pictures. `homepage_check.py` looks for a fixed list of English words, so it does not see hype in other words ("effortlessly") or in another language.
+It cannot tell if a claim is true or if a reader understands the first line: that needs a cold read by a person.
 
 </details>
 
@@ -218,7 +218,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Homepage Messaging Strategist Agent?
 
-Homepage Messaging Strategist Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard and an audit of an existing homepage, with a stdlib checker for the homepage plan and its copy.
+Homepage Messaging Strategist Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It makes a homepage say what this is, for whom and what happens next, in words no rival can use. It starts from your page as it stands.
 
 ### Is Homepage Messaging Strategist Agent a Claude skill?
 
