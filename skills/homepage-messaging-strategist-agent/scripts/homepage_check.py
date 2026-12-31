@@ -6,7 +6,7 @@ Usage:
     python3 homepage_check.py copy draft.md [--page-type home|pricing|roadmap|compare|other]
                                             [--rivals "Name A,Name B"] [--third-person] [--json]
 
-Exit codes: 0 = no findings, 1 = findings, 2 = the input could not be read.
+Exit codes: 0 = no findings, 1 = findings, 2 = nothing was checked: the input could not be read or has no text.
 Standard library only. No network. Formats are in references/ and the worked example.
 """
 from __future__ import annotations
@@ -35,8 +35,25 @@ STATUS_OK = {"pricing", "roadmap"}
 
 
 def _has(text: str, phrase: str) -> bool:
-    pat = r"(?<![a-z0-9])" + re.escape(phrase.lower()) + r"(?![a-z0-9])"
-    return re.search(pat, (text or "").lower()) is not None
+    pat = r"(?<![a-z0-9])" + re.escape(_plain(phrase)) + r"(?![a-z0-9])"
+    return re.search(pat, _plain(text)) is not None
+
+
+def _plain(text: str) -> str:
+    """Lower case, single spaces and one kind of apostrophe."""
+    return " ".join(str(text or "").replace(chr(0x2019), "'").lower().split())
+
+
+def read_text(path: str) -> str:
+    """UTF-8 with or without a byte order mark, or UTF-16 with one."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+
+
+def not_in_plan(plan: dict) -> list[str]:
+    """Parts of a plan that are left out, so their rules could not run."""
+    return [k for k in ("can_do", "pages", "segments", "campaigns") if not plan.get(k)]
 
 
 def _words(text: str) -> list[str]:
@@ -121,7 +138,7 @@ def check_plan(plan: dict, params: dict | None = None) -> list[dict]:
     if depth == "teach" and "try" in kinds and "can-do" in kinds and kinds.index("try") < kinds.index("can-do"):
         add("blocks", "teach-order", "teach depth: the can-do list goes above try it")
 
-    if str(plan.get("motion") or "").lower() == "self-serve":
+    if re.sub(r"[\s_]+", "-", str(plan.get("motion") or "").strip().lower()) == "self-serve":
         labels = {str(b.get("action")).strip().lower() for b in blocks if b.get("action")}
         labels.add(str(action or "").strip().lower())
         labels.discard("")
@@ -154,7 +171,11 @@ def check_plan(plan: dict, params: dict | None = None) -> list[dict]:
     steps = [str(c.get("answers")).strip().lower() for c in home if str(c.get("answers") or "").strip()]
     if len(steps) != len(set(steps)):
         add("can-do", "one-line-per-step", "each old-routine step gets one homepage line")
-    ranks = [GRADES.index(str(c.get("grade")).lower()) for c in home if str(c.get("grade") or "").lower() in GRADES]
+    for i, c in enumerate(plan.get("can_do") or [], 1):
+        g = str(c.get("grade") or "").strip()
+        if g and g.lower() not in GRADES:
+            add(f"can-do/{i}", "grade-value", f"'{g}' is not a proof grade; use measured, seen or said")
+    ranks = [GRADES.index(str(c.get("grade")).strip().lower()) for c in home if str(c.get("grade") or "").strip().lower() in GRADES]
     if ranks != sorted(ranks):
         add("can-do", "grade-order", "order homepage lines by proof grade: measured, then seen, then said")
 
@@ -172,6 +193,8 @@ def check_plan(plan: dict, params: dict | None = None) -> list[dict]:
     for c in plan.get("campaigns") or []:
         name, seg, page = c.get("name", "?"), c.get("segment"), c.get("page")
         want = seg_page.get(seg)
+        if seg and seg_page and seg not in seg_page:
+            add(f"campaign/{name}", "unknown-segment", f"'{seg}' is not in the segments, so its page could not be checked")
         if want and page != want:
             add(f"campaign/{name}", "campaign-page", f"links to {page}, not to its group's page {want}")
         elif page and pages and page not in pages:
@@ -183,31 +206,51 @@ def check_copy(text: str, page_type: str = "home", rivals: list[str] | None = No
                third_person: bool = False, sentence_max: int = DEFAULTS["sentence_max"]) -> list[dict]:
     """Return findings for draft copy."""
     out: list[dict] = []
-    for no, line in enumerate(text.splitlines(), 1):
+    lines = text.splitlines()
+
+    def has(no: int, phrase: str) -> bool:
+        """On this line, or starting on it and ending on the next one."""
+        line, nxt = lines[no - 1], lines[no] if no < len(lines) else ""
+        if _has(line, phrase):
+            return True
+        return bool(line.strip() and nxt.strip()) and " " in phrase.strip() and not _has(nxt, phrase) and _has(f"{line} {nxt}", phrase)
+
+    def sentence_from(no: int) -> str:
+        """The line plus the lines that go on in lower case, because a sentence can wrap. Empty for such a next line."""
+        def goes_on(k):
+            return 0 < k < len(lines) and re.match(r"\s*[a-z]", lines[k]) and re.search(r"[^\s.!?:]\s*$", lines[k - 1])
+        if goes_on(no - 1):
+            return ""
+        end = no
+        while goes_on(end):
+            end += 1
+        return " ".join(ln.strip() for ln in lines[no - 1:end])
+
+    for no, line in enumerate(lines, 1):
         where = f"line {no}"
         if chr(0x2014) in line or chr(0x2013) in line:
             out.append({"where": where, "rule": "dash", "message": "replace the long dash with a full stop or comma"})
         if re.search(r"\w+, \w+(?: \w+)?, (and|or) \w+", line):
             out.append({"where": where, "rule": "list-comma", "message": "drop the comma before the last and/or"})
         for w in HYPE:
-            if _has(line, w):
+            if has(no, w):
                 out.append({"where": where, "rule": "hype", "message": f"'{w}' is a claim nobody can check"})
         for w in FASHION:
-            if _has(line, w):
+            if has(no, w):
                 out.append({"where": where, "rule": "fashion-word", "message": f"'{w}' blurs what the product is"})
         if page_type not in STATUS_OK:
             for w in STATUS:
-                if _has(line, w):
+                if has(no, w):
                     out.append({"where": where, "rule": "status-word",
                                 "message": f"'{w}' belongs on pricing or roadmap pages only"})
         if page_type != "compare":
             for r in rivals or []:
-                if r.strip() and _has(line, r.strip()):
+                if r.strip() and has(no, r.strip()):
                     out.append({"where": where, "rule": "rival-name",
                                 "message": f"'{r.strip()}' may only appear on comparison pages"})
-        if third_person and re.search(r"(?<![a-z])(you|your|you're)(?![a-z])", line.lower()):
+        if third_person and re.search(r"(?<![a-z])(you|your|yours|yourself|yourselves)(?![a-z])", line.lower()):
             out.append({"where": where, "rule": "second-person", "message": "describe the audience in the third person"})
-        for sentence in re.split(r"(?<=[.!?])\s+", line):
+        for sentence in re.split(r"(?<=[.!?])\s+", sentence_from(no)):
             n = len(_words(sentence))
             if n > sentence_max:
                 out.append({"where": where, "rule": "long-sentence",
@@ -280,17 +323,20 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     try:
-        with open(args.path, encoding="utf-8") as fh:
-            raw = fh.read()
+        raw = read_text(args.path)
+        if not _words(raw):
+            raise ValueError(f"{args.path} has no text, so nothing was checked")
         if args.mode == "plan":
             data = json.loads(raw)
             if not isinstance(data, dict):
                 raise ValueError("top level must be an object")
             findings = check_plan(data)
+            if not_in_plan(data):
+                print(f"NOT CHECKED: the plan has no {', '.join(not_in_plan(data))}", file=sys.stderr)
         else:
-            findings = check_copy(raw, args.page_type, args.rivals.split(",") if args.rivals else [],
+            findings = check_copy(raw, args.page_type, re.split(r"[,;]", args.rivals) if args.rivals else [],
                                   args.third_person, args.sentence_max)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
         print(f"cannot read input: {exc}", file=sys.stderr)
         return 2
     if args.json:

@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Homepage Messaging Strategist Agent
@@ -199,6 +199,11 @@ Run all three on the final draft and fix any fail before the copy leaves you.
 - `SCORECARD.md`: messaging scores, two scorers where possible, with fixes.
 - `AUDIT.md` (audits only): findings by cause, fix and owner.
 - The checker output, and a list of claims that still need proof.
+
+## What the script does not see
+
+`homepage_check.py` looks for a fixed list of English words, so it does not see hype in other words ("effortlessly") or in another language.
+It cannot tell if a claim is true or if a reader understands the first line: that needs a cold read by a person.
 
 ## Quality checklist
 

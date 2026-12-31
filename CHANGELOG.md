@@ -2,6 +2,17 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+Fixes to `homepage_check.py`.
+
+- Fixed: `copy` on an empty file gave "0 finding(s)" and passed. A file without text is now exit 2.
+- Fixed: a hype phrase, a status word or a rival's name was missed when it wrapped over a line, had a curly apostrophe or two spaces in it. A long sentence that wraps is counted as one sentence.
+- Fixed: rivals separated by a semicolon were read as one name.
+- Fixed: in a plan, an unknown proof grade and a campaign for a group that is not listed were dropped without a word. Both are findings now, and "self serve" is read like "self-serve".
+- Fixed: a plan with a value of the wrong type crashed the run. It is now exit 2.
+- `plan` names the parts that are missing from the plan, because their rules could not run.
+
 ## v0.4.0
 
 - Works for one person: the owner, legal and the reviewers are you, with one simple way to get a second pair of eyes.
