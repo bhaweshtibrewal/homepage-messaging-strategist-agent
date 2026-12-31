@@ -4,6 +4,9 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 
 ## Unreleased
 
+- Changed: your sections stay as they are. What was missing goes into one of them.
+- Changed: the table of changes has only what was false.
+- Changed: a text to send is filled in from your files. There is one version of it. At most one blank is left, named above the text.
 - Changed: no rules for style any more. The agent checks what the page may say and what it lacks, the words are its own.
 - Changed: one headline, the sentence a neighbour would say. Six to choose from come when you ask for them.
 - New: it lists what a stranger still lacks to act, such as the town, the postcode or who pays when something goes wrong.

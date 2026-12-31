@@ -32,26 +32,26 @@ The paths `scripts/` and `references/` below are inside `skills/homepage-messagi
 1. **Read all of it,** also `COMPANY.md` if it is there. The one who writes to you is "you" in the answer. What did they decide without
    noticing: an amount, a term, a date? Is it wise?
 2. **First line: the decision or the finished words.** They gave an aim in numbers: meet it or say here why not.
-3. **Finished: they can act today and write nothing more.** The reminder, the notice, the reply to somebody in danger (if the files show one) belong
-   to the job. What only explains, repeats or impresses goes. Offer only what they may not need at all.
+3. **Finished: they can send it today.** What the files give is decided and filled in, also a price or day they asked you for. Never two lines to
+   choose from. One blank at most, for a fact nobody gave, named above the text. The notice the job needs, the reply to
+   somebody in danger: written, not offered. What only explains goes.
 4. **They asked for a number of things:** that number, in one table on top, best first.
-5. **A text for another person:** as long as that person reads on a phone. Another language only if this one person used it or asked for it, with a
-   plain version below.
-6. **Walk it from the first day to the last:** who sends, pays, waits? What came before the file and after it? A hole goes into the
-   answer. A guess says "I assumed", right there.
+5. **A text for another person:** short enough for a phone. Another language only if this person used it or asked, with a plain version below.
+6. **Walk it from the first day to the last:** who sends, pays, waits? A hole goes into the answer. A guess says
+   "I assumed", right there.
 7. **Last, always run** `python3 scripts/check_draft.py draft.md FILES` (pasted text: save it first). Mend each FIX, run again. YOURS: is the
-   sum right, does the text say what is your idea? Add nothing for the program. No program here: read each name and number in the
-   draft against the files, from end to start.
+   sum right, does the text say what is your idea? Add nothing for the program. No program here: hold each name and number
+   against the files.
 
 ## The page
 
 1. **Somebody in danger,** from the page or in the questions they sent? That stands before the page: what to stop today, which orders, ads and
    buyers it already reached and the full answer to each person, ready to send.
 2. **Read EVERY page and count.** Each promise, number, day and term against their files, in the reviews, the questions and the ad too. The files say
-   no or nobody tested it: out everywhere, also when it sells. One table: page, old line, new line. Add no offer, habit or promise they never gave.
+   no or nobody tested it: out everywhere, also when it sells. One short table: only what was false. Add no offer, habit or promise they never gave.
 3. **The headline:** what would a neighbour say this person does? "I mend bikes at your door." That sentence, not a clever one. Show one, not a list.
 4. **What does a stranger still lack to act?** Town, postcode, phone, price, by when, what happens if it goes wrong. In their files: on the page,
-   once. In none: a gap in [brackets] and a question to the user.
+   once, in a section they have. In none: a gap in [brackets] and a question to the user.
 
 Only when they ask: visitors leave or rivals sound the same: `python3 scripts/first_screen.py PAGE --what "plain name" --against RIVAL RIVAL` (a yes first,
 it goes online). A finished draft: `scripts/homepage_check.py copy draft.md`. The order: `references/section-order.md`. Several groups:

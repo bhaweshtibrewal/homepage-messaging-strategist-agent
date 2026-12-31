@@ -2,8 +2,8 @@
   "note": "Shared parts of the crew. Change them in the engine, not here.",
   "parts": {
     "method": {
-      "version": "2.1.1",
-      "sha256": "7af7bab7bc542dffb32d2f3fe3ab8b254970c4f48dbb0d7f1af6ab19e25c8498"
+      "version": "2.1.2",
+      "sha256": "68e95f8086499a934db2c7a80c6f4760e0853cf98ab38e3fc539099dc2273d37"
     },
     "crew": {
       "version": "1.0.0",
