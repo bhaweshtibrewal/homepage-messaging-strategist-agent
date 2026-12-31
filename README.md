@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/homepage-messaging-strategist-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/homepage-messaging-strategist-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -27,15 +27,15 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <img align="right" src="assets/row-1.svg" alt="From your page to a first line: quoted from the worked example" width="470">
 
-It checks your page beside two rivals and shows you one heading. Six to choose from when you ask.
+It checks your page beside two rivals and writes one heading that says what you do.
 
 <br clear="all">
 
-<h3>Two strangers read it</h3>
+<h3>False promises come off every page</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Two strangers read it: quoted from the worked example" width="470">
+<img align="right" src="assets/row-2.svg" alt="False promises come off every page: quoted from the worked example" width="470">
 
-You get the message to send and three questions. Each answer is marked answered, partly or missed.
+Each promise is held against your own notes, also on the pages behind the homepage.
 
 <br clear="all">
 
@@ -43,7 +43,7 @@ You get the message to send and three questions. Each answer is marked answered,
 
 <img align="right" src="assets/row-3.svg" alt="Only what works today goes on the page: quoted from the worked example" width="470">
 
-A feature that is only planned stays off the homepage.
+A feature that is only planned stays off.
 
 <br clear="all">
 

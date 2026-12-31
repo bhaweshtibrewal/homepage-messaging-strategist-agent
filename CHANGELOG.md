@@ -2,7 +2,7 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.6.0
 
 - Changed: the instructions read on each job fit in 1,800 characters: how to work in one paragraph, six things to look for and when to use a tool. Rules for style are gone.
 - Changed: a note to you never stands inside a text to send or paste.
@@ -20,6 +20,8 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 - Changed: each promise and number is checked on every page, not only on the homepage. False or never tested: it goes out.
 - Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
 - Changed: the worked example is as short as the answer should be.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.5.1
 
