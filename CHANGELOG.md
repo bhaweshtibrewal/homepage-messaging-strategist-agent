@@ -2,6 +2,15 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Fixed: `first_screen.py` held an invisible character, so an installer that looks for such characters refused it. What the script does is the same.
+- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. It does not see what is missing or whether the advice is good.
+- Changed: each promise and number is checked on every page, not only on the homepage. False or never tested: it goes out.
+- Changed: the first screen says who it is for, what you do, what comes back and by when. Six headings are written, one is shown.
+- Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
+- Changed: the worked example is as short as the answer should be.
+
 ## v0.5.1
 
 - Fixed: `first_screen.py` followed a redirect to any host, even into your own network. It printed that text as the rival's. **It now follows a redirect only on the same host, with or without `www.`** For another host it shows the new address as NOT READ: give that address yourself if you want it.

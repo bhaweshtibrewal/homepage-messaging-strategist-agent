@@ -228,7 +228,7 @@ def load(where):
     except (LookupError, UnicodeError):
         text = raw.decode("utf-8", "replace")
     page = Page()
-    page.feed(text.lstrip("﻿"))
+    page.feed(text.lstrip("\ufeff"))
     page.close()
     page.flush()
     words = sum(len(t.split()) for _, t in page.items)
