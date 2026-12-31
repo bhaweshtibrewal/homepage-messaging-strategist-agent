@@ -16,9 +16,7 @@ Score each block for four checks:
 Default scale: 0 (fails), 1 (partly), 2 (passes). Default pass: no 0 anywhere on the first screen and at least three
 quarters of the maximum overall. The owner can change both.
 
-Run it on the first screen first, then on every block, then on each group page. Two scorers on their own where
-possible; talk through any cell where they differ. Re-run after big hires or a new product, when messages tend to
-drift.
+Run it on the first screen first, then on every block, then on each group page. Alone? Score it the next morning, not the same evening.
 
 | Block | Plain | Single | Proven | Near | Note |
 |---|---|---|---|---|---|
@@ -45,17 +43,16 @@ drift.
 
 Name the cause before rewriting anything.
 
-| What visitors or staff say | Usual cause | Who fixes it |
+| What visitors or staff say | Usual cause | What to do |
 |---|---|---|
-| "I still do not know what it does" | A distant result and no plain shelf phrase; or the page talks to several groups | this skill, then Positioning Strategist Agent if the group is unclear |
-| "Looks nice, but why switch?" | The old routine is never named, or the page shows before it teaches | Positioning Strategist Agent |
-| "Is this for me?" | The card's people are not named; other groups crowd the homepage | this skill: page map |
-| Sales and site say different things | The position was never shared inside | Product Marketing Manager Agent |
-| "Too technical" or "too fluffy" | Capability lines without can now, or connection detail outside Fit and limits | this skill: capability lines |
-| Sign-ups stall on a self-serve page | Friction: many actions, long forms, detours | this skill with UX Writer Agent |
+| "I still do not know what it does" | A distant result and no plain shelf phrase; or the page talks to several groups | Line 5 of the card into the first two lines, one group per page |
+| "Looks nice, but why switch?" | The old routine is never named, or the page shows before it teaches | The old steps above the product (line 3) |
+| "Is this for me?" | The card's people are not named; other groups crowd the homepage | Line 1 on the first screen, the others get a page |
+| Sales and site say different things | The position was never shared inside | One card, copied into the sales mails too |
+| "Too technical" or "too fluffy" | Capability lines without can now, or connection detail outside Fit and limits | Lines that start with what one can do |
+| Sign-ups stall on a self-serve page | Friction: many actions, long forms, detours | One button, fewer fields |
 
 ## The trigger check (optional)
 
 Before writing Old routine, check the trigger against what buyers really said. List four or five moments from calls,
-tickets or reviews when people started looking. If the card's trigger is not among them, ask Positioning Strategist
-Agent to confirm it. Keep every line true and none invented.
+tickets or reviews when people started looking. If the card's moment is not among them, change the card. Keep every line true and none invented.

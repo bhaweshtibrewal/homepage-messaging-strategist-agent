@@ -2,6 +2,14 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/first_screen.py` reads your homepage and up to a few rivals: what a stranger reads first, what to fix and which words only you say. It uses the network only for the addresses you name. Tests and four invented pages included.
+- New: `references/proof-card.md`: the card is built here now, eight lines with a default from your own page. Before, the agent stopped without one from another agent.
+- New: six shapes for the first line.
+- Fixed: long headings, empty buttons and far-off results are found on a page or draft, no longer only in a hand-written `plan.json`.
+- Changed: one person is the default. `SKILL.md` is much shorter.
+
 ## v0.4.1
 
 Fixes to `homepage_check.py`.

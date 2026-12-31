@@ -17,7 +17,7 @@ Then compare their answers with the Proof Card.
 - Pass: "Is this about me?" and "What happens next?" are Answered. "Will it work here?" is at least Partly.
 - The shelf phrase is on the screen as text, not only inside an image.
 - The promise should come through too. If the reader's answers miss it, the first line is about the wrong thing.
-- A Not is rarely a wording problem. Most often the card is unclear, so it goes back to Positioning Strategist Agent.
+- A Not is rarely a wording problem. Most often the card is unclear, so go back to its lines 1 to 5.
 
 ### First-screen limits (defaults)
 

@@ -1,4 +1,71 @@
-# Worked example: an invented repair-shop tool
+# Worked example 1: before and after, on one evening
+
+Spokebench, the shops and both rivals are invented. The four pages are in `examples/site/`, so you can repeat both runs.
+
+**He says:** "People look and leave. I am alone, there is no positioning paper."
+
+```text
+$ python3 first_screen.py before.html --what "repair shop software" --against rival-one.html rival-two.html
+A stranger reads first:
+  heading:  The all-in-one platform that helps modern bike shops grow their revenue every day
+  line:     Manage jobs, customers and parts in one simple place and save time.
+  buttons:  Get started | Learn more | Book a demo
+  browser tab and search result: Spokebench | Home
+
+  FIX   the heading has 13 words
+        10 or fewer. Move the second half into the line below
+  FIX   3 different buttons before the next heading
+        One to act, at most one to look
+  FIX   the button 'Get started' does not say what happens
+        Name the first real step and what it costs: 'See a finished invoice, no sign-up'
+  FIX   the button 'Learn more' does not say what happens
+        Name the first real step and what it costs: 'See a finished invoice, no sign-up'
+  FIX   'repair shop software' is not said: repair, shop, software missing
+        A visitor must be able to say what this is after five seconds
+  FIX   'revenue' is far away from what one does here
+        Say what the buyer can do on the first day
+  FIX   the search result and the heading share no word
+        Whoever clicks there thinks it is the wrong page
+
+Their first heading:
+  rival-one.html: All-in-one software for bike shops
+  rival-two.html: The simple platform to manage your bike shop
+
+Only you say (not found anywhere on the 2 pages): their
+Most of you say on the first screen: one, bike, manage, customers, and, parts, place, save, time
+  FIX   with your logo covered, this could be any of them
+        Put in what only you can say: whom you turn away, the odd step you remove, a number of your own
+
+8 to fix. Compared with 2 of 2 rivals. Not checked: pictures, layout and whether it is true.
+```
+
+**What the agent says.** "Cover your name and this could be any of the three. Nine of your words stand on both other first screens. What none of them
+says is in your app and not on your page: the photo that finds the part number." Then the card, filled from his page and his app, eight
+lines, three marked as a guess. He corrects one: not "small shops" but "one to five stands". Six first lines, he takes the first.
+
+```text
+$ python3 first_screen.py after.html --what "repair shop software" --against rival-one.html rival-two.html
+A stranger reads first:
+  heading:  Photograph the worn part. Get the part number.
+  line:     Repair shop software for independent bike shops with one to five stands.
+  buttons:  Try it with a photo of ours
+  browser tab and search result: Repair shop software for bike shops | Spokebench
+
+
+Their first heading:
+  rival-one.html: All-in-one software for bike shops
+  rival-two.html: The simple platform to manage your bike shop
+
+Only you say (not found anywhere on the 2 pages): photograph, worn, part, number, five, stands
+Most of you say on the first screen: for, bike, one
+
+0 to fix. Compared with 2 of 2 rivals. Not checked: pictures, layout and whether it is true.
+```
+
+**What is still open, said plainly:** nobody who repairs bikes has read it yet. He sends the page to two shop owners with the three questions
+of the Cold Read. And there is no number on it, because there is none so far.
+
+# Worked example 2: the whole page of an invented repair-shop tool
 
 Everything here is invented: the product, the shops, the notes and the numbers.
 

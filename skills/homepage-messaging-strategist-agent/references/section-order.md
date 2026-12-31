@@ -39,7 +39,7 @@ Why each depth leads where it does:
   the first screen. Talking before showing loses them. The block straight after the first screen must be Try it.
 - **Prove.** Readers have seen tools like it and doubt every claim. Receipts come straight after the first screen,
   strongest proof first. Fit and limits comes before any feature talk. Prove needs proof graded Measured or Seen.
-  With Said only, run the page at Show depth and send the missing proof to Product Marketing Manager Agent.
+  With Said only, run the page at Show depth and get one real number or one recorded run next.
 
 ## Add and drop rules
 
