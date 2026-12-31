@@ -2,6 +2,11 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- The page has a new title: "Homepage Messaging Strategist: a homepage only you could have written". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+
 ## v0.6.0
 
 - Changed: the instructions read on each job fit in 1,800 characters: how to work in one paragraph, six things to look for and when to use a tool. Rules for style are gone.
