@@ -1,5 +1,7 @@
 # Block set and page order
 
+For a page that has no order yet. Sections the user already has stay as they are.
+
 The order of a homepage is not fixed. It follows the explain depth on the Proof Card: how much a reader needs before
 they will believe the promise. Each depth gives a different Reader Path question the first room after the first screen.
 
@@ -43,8 +45,7 @@ Why each depth leads where it does:
 
 ## Add and drop rules
 
-Apply them after the starting order, top to bottom. Write the reason for every change next to the block in
-`HOMEPAGE-PLAN.md`.
+Apply them after the starting order, top to bottom.
 
 1. **Proof grade.**
    - Measured: Receipts may be added to a Teach or Show page, after Try it.
@@ -65,7 +66,9 @@ Apply them after the starting order, top to bottom. Write the reason for every c
 Keep five to seven blocks by default. When over the cap, move Your path to the menu first, then fold Straight answers
 into Fit and limits. The owner can change the cap.
 
-## When the order fights the brand
+## Several groups and many features
 
-A designer may want a bold device up top. Keep it, as long as the first screen still passes the Cold Read. One
-memorable device per page is enough. The rest stays calm.
+- The homepage serves one group. Each other group gets its own page with a link in the menu. Each campaign links to the page of its group.
+- Write the old routine as numbered steps. A feature is on the homepage when it removes a painful step and works on the first day or in the
+  first week: two to four of them. All others go to a feature page or the docs.
+- Connections, standards and security are one sentence in Fit and limits.

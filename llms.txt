@@ -24,9 +24,7 @@ Licence: Apache-2.0. Version: 0.5.1. The skill file is the source of truth for t
 - [check_draft.py](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/scripts/check_draft.py): holds the finished text against the files of the user
 - [proof-card.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/proof-card.md): reference the skill loads on demand
 - [section-order.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/section-order.md): reference the skill loads on demand
-- [top-screen-and-ladder.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/top-screen-and-ladder.md): reference the skill loads on demand
 - [messaging-scorecard-and-audit.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/messaging-scorecard-and-audit.md): reference the skill loads on demand
-- [page-set-and-briefs.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/page-set-and-briefs.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/worked-example.md): reference the skill loads on demand
 - [crew.md](https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent/blob/main/skills/homepage-messaging-strategist-agent/references/crew.md): reference the skill loads on demand
 

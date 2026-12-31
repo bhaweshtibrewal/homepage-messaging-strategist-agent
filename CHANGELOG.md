@@ -4,6 +4,10 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 
 ## Unreleased
 
+- Changed: the instructions read on each job fit in 1,800 characters: how to work in one paragraph, six things to look for and when to use a tool. Rules for style are gone.
+- Changed: a note to you never stands inside a text to send or paste.
+- Changed: the page is walked through as each kind of customer it invites, and the whole price a buyer ends up with stands on it.
+- Changed: the order of sections, the eight-line card and the audit are the references that are left.
 - Changed: your sections stay as they are. What was missing goes into one of them.
 - Changed: the table of changes has only what was false.
 - Changed: a text to send is filled in from your files. There is one version of it. At most one blank is left, named above the text.
