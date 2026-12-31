@@ -4,10 +4,13 @@ All notable changes to Homepage Messaging Strategist Agent are listed here. Vers
 
 ## Unreleased
 
+- Changed: no rules for style any more. The agent checks what the page may say and what it lacks, the words are its own.
+- Changed: one headline, the sentence a neighbour would say. Six to choose from come when you ask for them.
+- New: it lists what a stranger still lacks to act, such as the town, the postcode or who pays when something goes wrong.
+- New: when somebody is in danger, the full answer to each person stands before the page, with the orders and ads it already reached.
 - Fixed: `first_screen.py` held an invisible character, so an installer that looks for such characters refused it. What the script does is the same.
 - New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. It does not see what is missing or whether the advice is good.
 - Changed: each promise and number is checked on every page, not only on the homepage. False or never tested: it goes out.
-- Changed: the first screen says who it is for, what you do, what comes back and by when. Six headings are written, one is shown.
 - Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
 - Changed: the worked example is as short as the answer should be.
 

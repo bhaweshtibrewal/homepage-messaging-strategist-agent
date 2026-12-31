@@ -25,4 +25,4 @@ Spokebench is an app for bike repair shops. He says: "People look and leave. I a
 ## What ran before
 
 `first_screen.py` on both versions beside the two rivals: 8 to fix before, 0 after. Nine words of the old first screen stand on both rivals'
-first screens. The new one has six words that only he says: photograph, worn, part, number, five, stands. Six headings were written, one is shown.
+first screens. The new one has six words that only he says: photograph, worn, part, number, five, stands.

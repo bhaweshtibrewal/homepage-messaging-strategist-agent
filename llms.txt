@@ -1,6 +1,6 @@
 # Homepage Messaging Strategist Agent
 
-> Homepage Messaging Strategist Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See if your homepage could be any rival's, then get a first line only you can say. Reads your page as it arrives, puts it beside two to four rivals and shows which words only you say, then fills a short card from your own page and writes six first lines, the button and the section order. No positioning paper needed. Free under Apache-2.0.
+> Homepage Messaging Strategist Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See if your homepage could be any rival's, then get a first line only you can say. Reads your page as it arrives, puts it beside two to four rivals and shows which words only you say, then writes the text for each block, checks every promise on every page against your files and lists what a stranger still lacks to act. No positioning paper needed. Free under Apache-2.0.
 
 Homepage Messaging Strategist Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent. Apache-2.0. See NOTICE.
