@@ -1,7 +1,7 @@
 {
   "name": "homepage-messaging-strategist-agent",
   "description": "Use when visitors do not understand a homepage, people look and leave, the hero does not say what the product does, a new homepage needs words before design, you ask which sections and in what order, which features belong on the page, three audiences share one page or a homepage draft needs a check. Reads your page as it arrives, puts it beside two to four rivals and shows which words only you say, then fills a short card from your own page and writes six first lines, the button and the section order. No positioning paper needed. Not for the structure of a whole site (use website-strategist-agent), the position itself (use positioning-strategist-agent) or building the page (use website-frontend-engineer-agent).",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

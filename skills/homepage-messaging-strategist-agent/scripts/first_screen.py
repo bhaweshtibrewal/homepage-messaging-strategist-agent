@@ -6,18 +6,23 @@
     python3 first_screen.py saved-page.html --what "repair shop software"
 
 It reads the page as it arrives, without running JavaScript, like any machine that does not run it.
-With an address it uses the network: one request per address you name. A saved page (Save as, "HTML only") needs none.
+With an address it uses the network: one request per address you name. A redirect is followed on the same host only, with or without
+www: for another one you get the new address and give it yourself. A saved page (Save as, "HTML only") needs none.
 "First screen" is taken as everything from the first main heading to the next heading: a guess, open the page beside it.
 The word comparison works in any language with spaces. The lists of empty words are English, the empty buttons are in seven
 languages. It does not see pictures, videos or layout. It cannot tell whether a claim is true.
 Exit 0: no finding. Exit 1: findings. Exit 2: your page could not be read, or no rival could.
 """
 import argparse
+import collections
 import html.parser
+import http.client
+import ipaddress
 import os
 import re
+import socket
 import sys
-import urllib.error
+import time
 import urllib.parse
 import urllib.request
 
@@ -35,12 +40,95 @@ VOID = {"br", "img", "input", "meta", "link", "hr", "source", "wbr", "area", "ba
 BLOCK = {"p", "div", "li", "section", "article", "header", "main", "h1", "h2", "h3", "h4", "h5", "h6", "td", "blockquote", "figcaption", "button", "a", "form"}
 
 
+class Refused(ValueError):
+    """An address this script does not open or an answer it does not read."""
+
+
+def _host(url):
+    """(host without www., port). Refuses what is no plain http or https address."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https") or not re.fullmatch(r"[\w.:\[\]-]+", parts.netloc) or re.search(r"[\x00-\x20\x7f\\]", url):
+        raise Refused(f"not opened, no plain http or https address: {url[:200]!r}")
+    name = (parts.hostname or "").rstrip(".").removeprefix("www.")
+    return (name if name.isascii() else name.encode("idna").decode()), parts.port or (443 if parts.scheme == "https" else 80)
+
+
+def _public(address, *rest):
+    """Connect to a name, but only when every address behind it is public. It connects to the address it has checked."""
+    found = [i[4][0] for i in socket.getaddrinfo(*address, type=socket.SOCK_STREAM)]
+    for ip in found:
+        ip = ipaddress.ip_address(ip.split("%")[0])
+        if not (getattr(ip, "ipv4_mapped", None) or ip).is_global:
+            raise Refused(f"not opened, {address[0]} leads into a private network")
+    for n, ip in enumerate(found, 1):
+        try:
+            return socket.create_connection((ip, address[1]), *rest)
+        except OSError:
+            if n == len(found):
+                raise
+
+
+class _Door(urllib.request.HTTPSHandler):
+    local = False
+
+    def _go(self, kind, req, **more):
+        def made(host, **kw):
+            conn = kind(host, **kw)
+            if not self.local and req.host == urllib.parse.urlsplit(req.full_url).netloc:  # through a proxy the proxy looks up the name
+                conn._create_connection = _public
+            return conn
+        return self.do_open(made, req, **more)
+
+    def http_open(self, req):
+        return self._go(http.client.HTTPConnection, req)
+
+    def https_open(self, req):
+        return self._go(http.client.HTTPSConnection, req, context=self._context)
+
+    http_request = urllib.request.HTTPSHandler.https_request
+
+
+def safe_get(url, named, agent, timeout=20, limit=50_000_000, hops=5):
+    """(status, headers, body) of an address that a page, a robots.txt or a sitemap gave us. Only http and https and only the host the user
+    named, with or without www., checked again after each redirect. Nothing in a private network, unless the user typed localhost
+    or a number himself. At most limit bytes and 2 minutes. hops=0 gives a redirect back instead of following it."""
+    home, port = _host(named)
+    door, opener, end = _Door(), urllib.request.OpenerDirector(), time.monotonic() + 120
+    door.local = home == "localhost" or home.replace(".", "").isdigit() or ":" in home
+    opener.add_handler(urllib.request.ProxyHandler())
+    opener.add_handler(door)
+    for _ in range(hops + 1):
+        host, at = _host(url)
+        if host != home or at not in ((port,) if door.local else (port, 80, 443)):
+            raise Refused(f"not opened, it is on another host than {home}: {url[:200]!r}")
+        with opener.open(urllib.request.Request(url, headers={"User-Agent": agent}), timeout=timeout) as r:
+            if hops and r.status in (301, 302, 303, 307, 308) and r.headers.get("location"):
+                url = urllib.parse.urljoin(url, r.headers["location"])
+                continue
+            parts, size = [], 0
+            while chunk := r.read1(65536):
+                parts.append(chunk)
+                size += len(chunk)
+                if size > limit or time.monotonic() > end:
+                    raise Refused(f"not read, larger than {limit // 1_000_000} MB" if size > limit else "not read, it took longer than 2 minutes")
+            if r.length:
+                raise Refused("not read, the answer broke off")
+            return r.status, r.headers, b"".join(parts)
+    raise Refused("not opened, too many redirects")
+
+
+def clean(text):
+    """Text from a page as one line without hidden characters or terminal codes, so it cannot write lines of its own."""
+    return "".join(c for c in " ".join((text or "").split()) if c.isprintable())
+
+
 class Page(html.parser.HTMLParser):
     """Lists (kind, text) in reading order. kind: h1, h2, text, button or link."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.items, self.stack, self.now, self.title, self.skip = [], [], [], "", 0
+        self.open = collections.Counter()  # open tags by name
 
     def kind(self):
         for tag, extra in reversed(self.stack):
@@ -57,14 +145,15 @@ class Page(html.parser.HTMLParser):
         return "text"
 
     def flush(self):
-        text = " ".join("".join(self.now).split())
+        text = clean("".join(self.now))
         self.now = []
         if text:
             kind = self.kind()
             if kind == "title":
                 self.title = self.title or text
             elif self.items and self.items[-1][0] == kind == "h1":
-                self.items[-1] = ("h1", self.items[-1][1] + " " + text)
+                if len(self.items[-1][1]) < 5000:
+                    self.items[-1] = ("h1", self.items[-1][1] + " " + text)
             else:
                 self.items.append((kind, text))
 
@@ -75,23 +164,27 @@ class Page(html.parser.HTMLParser):
                 self.now.append(" ")
             if tag == "input" and a.get("type") in ("submit", "button") and a.get("value") and not self.skip:
                 self.flush()
-                self.items.append(("button", a["value"]))
+                self.items.append(("button", clean(a["value"])))
             return
         hidden = "hidden" in a or a.get("aria-hidden") == "true" or re.search(r"display\s*:\s*none", a.get("style", ""))
         if tag in BLOCK or tag == "title":
             self.flush()
         looks = tag == "a" and (a.get("role") == "button" or re.search(r"btn|button|cta", a.get("class", ""), re.I))
+        if len(self.stack) >= 500:  # no real page: do not let it cost time
+            return
         off = tag in SKIP or bool(hidden)
+        self.open[tag] += 1
         self.stack.append((tag, looks) if not off else (tag, "off"))
         self.skip += off
 
     def handle_endtag(self, tag):
-        if not any(t == tag for t, _ in self.stack):
+        if not self.open[tag]:
             return
         if tag in BLOCK or tag == "title":
             self.flush()
         while self.stack:
             t, extra = self.stack.pop()
+            self.open[t] -= 1
             self.skip -= extra == "off"
             if t == tag:
                 break
@@ -108,15 +201,15 @@ class Unreadable(ValueError):
 def load(where):
     if re.match(r"https?://", where, re.I):
         host = urllib.parse.urlsplit(where).hostname
-        ask = urllib.request.Request(where, headers={"User-Agent": "Mozilla/5.0 (compatible; first-screen-check)", "Accept": "text/html"})
         try:
-            with urllib.request.urlopen(ask, timeout=20) as answer:
-                kind, raw = answer.headers.get_content_type(), answer.read(5_000_000)
-                code = answer.headers.get_content_charset()
-        except urllib.error.HTTPError as err:
-            raise Unreadable(f"{host} answered {err.code}. Save the page in your browser and give the file") from None
-        except (OSError, ValueError) as err:
+            status, headers, raw = safe_get(where, where, "Mozilla/5.0 (compatible; first-screen-check)")
+            kind, code, raw = headers.get_content_type(), headers.get_content_charset(), raw[:5_000_000]
+        except Refused as err:
+            raise Unreadable(f"{host}: {clean(str(err))}. If you want that page, give its address yourself or save it") from None
+        except (OSError, ValueError, http.client.HTTPException) as err:
             raise Unreadable(f"{host} could not be reached ({type(err).__name__})") from None
+        if not 200 <= status < 300:
+            raise Unreadable(f"{host} answered {status}. Save the page in your browser and give the file")
         if "html" not in kind:
             raise Unreadable(f"{host} sent {kind}, not a web page")
     else:
@@ -132,7 +225,7 @@ def load(where):
         code = found.group(1).decode() if found else "utf-8"
     try:
         text = raw.decode(code, "replace")
-    except LookupError:
+    except (LookupError, UnicodeError):
         text = raw.decode("utf-8", "replace")
     page = Page()
     page.feed(text.lstrip("﻿"))

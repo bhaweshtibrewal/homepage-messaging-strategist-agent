@@ -2,6 +2,13 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `first_screen.py` followed a redirect to any host, even into your own network. It printed that text as the rival's. **It now follows a redirect only on the same host, with or without `www.`** For another host it shows the new address as NOT READ: give that address yourself if you want it.
+- Fixed: a page with tens of thousands of open tags kept the script busy for minutes.
+- Fixed: a page with an odd character set ended with an error instead of a result.
+- Fixed: headings, buttons and titles are printed as one line without hidden characters.
+
 ## v0.5.0
 
 - New: `scripts/first_screen.py` reads your homepage and up to a few rivals: what a stranger reads first, what to fix and which words only you say. It uses the network only for the addresses you name. Tests and four invented pages included.

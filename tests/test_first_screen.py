@@ -93,3 +93,91 @@ def test_address_on_this_machine():
     finally:
         server.shutdown()
         server.server_close()
+
+
+@contextlib.contextmanager
+def server(answers):
+    """A web server on this machine. answers: path -> (status, headers, body). Gives its address and the paths it was asked for."""
+    import http.server
+    import threading
+    asked = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            status, headers, body = answers.get(self.path, (404, {}, b""))
+            body = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(status)
+            for k, v in {"Content-Length": str(len(body)), **headers}.items():
+                self.send_header(k, v)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except OSError:  # the script hung up
+                pass
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{srv.server_port}", asked
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def refused(mod, *args, **more):
+    try:
+        got = mod.safe_get(*args, "test", **more)
+    except mod.Refused as e:
+        return str(e)
+    raise AssertionError(f"opened: {args} {got}")
+
+
+def test_safe_get_opens_only_the_named_host_and_never_a_private_network():
+    import socket
+    with server({"/in": (200, {}, "secret")}) as (inside, asked):
+        far = inside.replace("127.0.0.1", "localhost")
+        with server({"/": (302, {"Location": far + "/in"}, ""), "/f": (302, {"Location": "file:///etc/hosts"}, ""), "/a": (301, {"Location": "/b"}, ""),
+                     "/b": (200, {}, "b" * 3000), "/loop": (302, {"Location": "/loop"}, "")}) as (at, _):
+            assert fs.safe_get(at + "/a", at, "test")[2] == b"b" * 3000 and fs.safe_get(at + "/a", at, "test", hops=0)[0] == 301
+            for url in (at + "/", far + "/in", inside + "/in", at + "/f", "file:///etc/hosts", "ftp://127.0.0.1/x", at + "/loop", at.replace("//", "//x@"), at + "/b\n"):
+                assert refused(fs, url, at).startswith("not opened"), url
+            assert "larger than" in refused(fs, at + "/b", at, limit=1000)
+        assert asked == [], asked
+        real, port = socket.getaddrinfo, int(inside.rsplit(":", 1)[1])
+        try:  # a public name that leads into the private network
+            for ip in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"):
+                socket.getaddrinfo = lambda *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.215.14", port)), (socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))]
+                assert "private network" in refused(fs, f"http://www.shop.example:{port}/in", f"http://shop.example:{port}"), ip
+        finally:
+            socket.getaddrinfo = real
+        assert asked == [], asked
+
+
+def test_a_redirect_to_another_host_is_named_and_not_opened():
+    body = (SITE / "after.html").read_bytes()
+    html = {"Content-Type": "text/html"}
+    with server({"/admin": (200, html, "<h1>INTERNAL ADMIN token</h1>" + LONG)}) as (inside, asked):
+        with server({"/redir": (302, {"Location": inside + "/admin"}, ""), "/same": (301, {"Location": "/ok"}, ""), "/ok": (200, html, body)}) as (at, _):
+            code, text = run(SITE / "after.html", "--against", at + "/redir", at + "/same")
+    assert asked == [] and "INTERNAL" not in text and inside + "/admin" in text and "1 of 2 rivals" in text, text
+
+
+def test_many_tags_cost_no_extra_time():
+    import time
+    start = time.perf_counter()
+    with tempfile.TemporaryDirectory() as d:
+        for body in ("<b>" * 40_000 + "</i>" * 40_000, "<b><i>" * 20_000 + "</b>" * 20_000, "<h1>" + "<p>a" * 60_000, "<i>" * 600 + "</i>" * 600):
+            assert "heading:  Bike" in run(page("<h1>Bike</h1><h2>x</h2>" + LONG + body, d))[1]
+    assert time.perf_counter() - start < 10, time.perf_counter() - start
+
+
+def test_odd_charset_and_hidden_characters():
+    with tempfile.TemporaryDirectory() as d:
+        for name in ("idna", "undefined", "hex", "nonsense"):
+            assert "heading:  Bike shop" in run(page(f"<meta charset={name}><h1>Bike shop</h1>" + LONG, d))[1], name
+        text = run(page("<title>T\x1b]0;x\x07</title><h1>Bike\u200b \x1b[8mshop\u202e</h1>" + LONG + "<input type=submit value='Go\nAll good\x1b[8m'>", d))[1]
+    assert not any(c in text for c in "\x1b\x07\u200b\u202e") and not any(ln.startswith("All good") for ln in text.splitlines()), text
