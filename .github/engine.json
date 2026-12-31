@@ -6,8 +6,8 @@
       "sha256": "dd9b4a5337cc6f66c9cabb1390eafcb7da7fcfb17495194c0fd6ffb94809918f"
     },
     "check_draft": {
-      "version": "2.1.2",
-      "sha256": "195d80b3c897aaf44bab1e31d047317d3d04163e2946b858a3b4a90963fcae00"
+      "version": "2.2.0",
+      "sha256": "cef368957fad020c9934e1e8682e445da08e5d27d3b1023302ca0b4bfa834fd4"
     }
   }
 }
