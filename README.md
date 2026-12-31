@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Homepage Messaging Strategist Agent: Writes the message a homepage carries. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Homepage Messaging Strategist Agent: See if your homepage could be any rival's, then get a first line only you can say. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Homepage Messaging Strategist Agent: AI agent skill
 
-<h3>Catch the empty claims on your homepage before a copywriter or designer builds on them.</h3>
+<h3>See if your homepage could be any rival's, then get a first line only you can say.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of homepage_check.py: three words nobody can check are flagged in a draft, then a plain rewrite passes." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of first_screen.py on invented pages: the old homepage could belong to any rival, the new one has six words only it says." width="100%"></picture></p>
 
 </div>
 
@@ -23,31 +23,31 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>Two strangers read the first screen</h3>
+<h3>From your page to a first line</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Two strangers read the first screen: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt="From your page to a first line: quoted from the worked example" width="470">
 
-It asks three questions of people who have not seen the page, and marks each answered, partly or missed.
+It fills a card from your own page and app, then writes six first lines and marks its favourite.
+
+<br clear="all">
+
+<h3>Two strangers read it</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Two strangers read it: quoted from the worked example" width="470">
+
+You get the message to send and three questions. Each answer is marked answered, partly or missed.
 
 <br clear="all">
 
 <h3>Only what works today goes on the page</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Only what works today goes on the page: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="Only what works today goes on the page: quoted from the worked example" width="470">
 
-A feature that is only planned stays off the homepage, and each live one gets a place by what it answers.
-
-<br clear="all">
-
-<h3>One page per audience</h3>
-
-<img align="right" src="assets/row-3.svg" alt="One page per audience: quoted from the worked example" width="470">
-
-Each group of buyers gets its own page and the campaigns that lead to it.
+A feature that is only planned stays off the homepage.
 
 <br clear="all">
 
-**What it won't do:** the structure of a whole site (use the [Website Strategist Agent](https://github.com/bhaweshtibrewal/website-strategist-agent)) or writing the final copy (use the [Content Writer Agent](https://github.com/bhaweshtibrewal/content-writer-agent)).
+**What it won't do:** the structure of a whole site (use the [Website Strategist Agent](https://github.com/bhaweshtibrewal/website-strategist-agent)), the position itself (use the [Positioning Strategist Agent](https://github.com/bhaweshtibrewal/positioning-strategist-agent)) or building the page (use the [Website Frontend Engineer Agent](https://github.com/bhaweshtibrewal/website-frontend-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -91,10 +91,8 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/homepage-messaging-strategist-agent
 cd homepage-messaging-strategist-agent/examples/site
-python3 ../../skills/homepage-messaging-strategist-agent/scripts/first_screen.py before.html --what "repair shop software" --against rival-one.html rival-two.html
-cd ..
-python3 ../skills/homepage-messaging-strategist-agent/scripts/homepage_check.py copy draft.md
-python3 ../skills/homepage-messaging-strategist-agent/scripts/homepage_check.py copy better.md
+python3 ../../skills/homepage-messaging-strategist-agent/scripts/first_screen.py before.html --against rival-one.html rival-two.html | grep -e FIX -e 'Only you' -e 'to fix'
+python3 ../../skills/homepage-messaging-strategist-agent/scripts/first_screen.py after.html --against rival-one.html rival-two.html | grep -e FIX -e 'Only you' -e 'to fix'
 ```
 
 </details>
