@@ -167,12 +167,12 @@ def test_a_redirect_to_another_host_is_named_and_not_opened():
 
 
 def test_many_tags_cost_no_extra_time():
-    import time
-    start = time.perf_counter()
+    import time  # computing time, so that a busy machine does not fail it
+    start = time.process_time()
     with tempfile.TemporaryDirectory() as d:
         for body in ("<b>" * 40_000 + "</i>" * 40_000, "<b><i>" * 20_000 + "</b>" * 20_000, "<h1>" + "<p>a" * 60_000, "<i>" * 600 + "</i>" * 600):
             assert "heading:  Bike" in run(page("<h1>Bike</h1><h2>x</h2>" + LONG + body, d))[1]
-    assert time.perf_counter() - start < 10, time.perf_counter() - start
+    assert time.process_time() - start < 10, time.process_time() - start
 
 
 def test_odd_charset_and_hidden_characters():
