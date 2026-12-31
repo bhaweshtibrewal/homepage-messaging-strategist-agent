@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PLACES = [HERE.parent / "modules" / "scripts", *HERE.parent.glob("skills/*/scripts")]
 
 
-CHECK_DRAFT = "195d80b3c897aaf44bab1e31d047317d3d04163e2946b858a3b4a90963fcae00"  # sha256 of the shared check_draft.py
+CHECK_DRAFT = "cef368957fad020c9934e1e8682e445da08e5d27d3b1023302ca0b4bfa834fd4"  # sha256 of the shared check_draft.py
 
 
 def load(name):
@@ -276,6 +276,46 @@ def test_a_folder_gives_only_texts_that_belong_to_it():
         assert "READ  " in out.getvalue() and "run.py" in out.getvalue() and "7,341" not in out.getvalue(), out.getvalue()
 
 
+LIMITS = "Shop form: describe what you sell, max 20 words.\nThe sign on the door: one line, 40 characters at most.\n"
+LONG = "We mend chairs, tables and shelves in the old mill by the river and bring them back to you on the same day, every week but one."  # 27 words, 127 characters by wc
+
+
+def test_a_limit_in_the_label_is_counted():
+    expect(1, ['line 1: "Text for the flyer" is 27 words, its label says about 15'], draft(f"**Text for the flyer (about 15 words):**\n\n{LONG}\n"))
+    expect(1, ["is 27 words, its label says at most 25"], draft(f"## Flyer, max 25 words\n> {LONG}\n\nThis is a note to you and does not count."))
+    expect(1, ["is 27 words, its label says at most 20"], draft(f"**Flyer (27 words, limit 20)**\n```\n{LONG}\n```\n"))
+    expect(1, ["is 127 characters, its label says at most 100"], draft(f"**About line** (under 100 characters): {LONG}"))
+    expect(1, ["is 27 words, its label says 12"], draft(f"| What | Words |\n|---|---|\n| Sign (12 words) | {LONG} |"))
+    expect(1, ["is 27 words, its label says at least 40"], draft(f"**Flyer (at least 40 words):**\n{LONG}"))
+    expect(1, ["about half a page"], draft("**The mail to Marta (half a page)**\n\n" + "\n\n".join([LONG] * 14)))
+    for good in (f"**Flyer (27 words):**\n{LONG}", f"**Flyer (about 25 words):**\n{LONG}\n\n---\n\nMore words that are for you.", f"**Flyer (max 30 words):** {LONG}\n\n**Notes**\nMany more words stand here for you to read.",
+                 f"**Sign (max 30 words):**\n{LONG}\n\nThe sign has no price on it, because it changes each spring."):
+        expect(0, ["COUNTED", "27 words", "No FIX"], draft(good))
+    expect(0, ['"Flyer": 27 words, 27 (its label)', '"Flyer": 27 words, at most 30 (its label)'], draft(f"**Flyer (27 words, max 30):**\n{LONG}"))
+    expect(0, ["No FIX"], draft("**Marta's part:** her line has a hard limit of 5 words, so she cuts it herself."))
+
+
+def test_a_limit_in_their_files_is_counted():
+    expect(1, ['"Shop form" is 27 words, mail2.txt says at most 20'], draft(f"**Shop form:**\n{LONG}", mail2_txt=LIMITS))
+    expect(1, ['"Door sign" is 127 characters, mail2.txt says at most 40'], draft(f"**Door sign**\n{LONG}", mail2_txt=LIMITS))
+    expect(0, ['"Door sign": 14 characters, at most 40 (mail2.txt)', "No FIX"], draft("**Door sign**\nWe mend chairs", mail2_txt=LIMITS))
+    expect(0, ['LIMIT nobody counted: "at most 20 words" (mail2.txt', "No FIX"], draft("**Text**\nWe mend chairs", mail2_txt=LIMITS))
+    expect(1, ['"Leaflet" is 27 words, mail2.txt says about 15'], draft(f"**Postcard**\nWe mend chairs\n\n**Leaflet**\n{LONG}", mail2_txt="for the postcard a line (8 words max, it is small) and something like 15 words for the leaflet"))
+    for part in ("**What changed in the form and why:**", "**Before you send the shop form to the printer tomorrow:**"):  # advice, not the text
+        expect(0, ["No FIX"], draft(f"{part}\n{LONG}", mail2_txt=LIMITS))
+    expect(0, ["No FIX"], draft(f"**Flyer (max 30 words):**\n{LONG}", mail2_txt="a flyer, about 20 words"))  # one real limit is enough
+    expect(0, ["No FIX"], draft(f"**Flyer (22 words):**\n{LONG}", mail2_txt="a flyer, about 25 words"))
+    got = draft(f"**Flyer (about 15 words):**\n{LONG}", mail2_txt="a flyer, about 12 words")
+    assert got is None or got[1].count("FIX  ") == 1 and "mail2.txt says about 12" in got[1], got[1]  # one text, one line
+    expect(0, ["No FIX"], draft(f"**Shop form:**\n{LONG}", mail2_txt="The shop form came back. In other words: the manual has 12,000 words. She said 3 words to me."))
+
+
+def test_a_wrong_weekday_is_not_saved_by_the_year_after():
+    files = dict(note_txt="Invoice of 2027-05-20, due 2027-06-30. Today is 12 June 2027.")
+    expect(1, ["16 June is a Wednesday, not a Friday"], draft("Please pay by Friday 16 June.", **{"list_csv": "a,b\n1,2\n", "mail_txt": files["note_txt"]}))
+    expect(0, ["No FIX"], draft("See you on Tuesday 4 January.", mail_txt="Today is 20 December 2027."))
+
+
 def test_the_check_program_is_the_one_from_the_engine():
     """One file, the same in all agents. Change it in the engine, then CHECK_DRAFT here, then copy both everywhere."""
     import hashlib
@@ -297,6 +337,8 @@ def test_shared_parts_were_not_edited_here():
     parts = json.loads(lock.read_text())["parts"]
     assert parts
     for name, p in parts.items():
+        if name == "check_draft":  # held against CHECK_DRAFT above, the one place for its sum
+            continue
         if name == "method":
             text = re.search(r"^## How you work\n.*?(?=^## )", skills[0].read_text(), re.M | re.S)[0]
         else:

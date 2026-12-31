@@ -10,6 +10,8 @@ Standard library only, reads only, no network. This one file is the same in ever
 READ   lists each file it has read. NOT READ names what it left out.
 FIX    looks like a slip: a name or number one letter or digit away from theirs, a wrong weekday, a wrong sum, words put into
        somebody's mouth, an address nobody gave you. Mend the draft, run again.
+COUNTED  a text whose label names a limit ("Leaflet, max 80 words:", "Mail (half a page)") or that a limit in their files speaks of. Over it
+       is a FIX. LIMIT is one that fits no label of yours: write it into the label of the text it is for. Save their message too, limits stand there.
 YOURS  is in no file and no simple sum of them, so it comes from you: your price, your date, a longer sum. Nothing to mend if it is
        right and the answer says that it is yours. In work.txt "8 * 52 = 416" is worked out for you, "mine: 479, my price" is known.
 
@@ -50,6 +52,15 @@ COUNTED = "zero one two three four five six seven eight nine ten eleven twelve t
 # words with a capital that are no names of theirs
 COMMON = set(WEEK) | set("january february march april june july august september october november december english german french spanish italian dutch danish swedish swahili portuguese "
                          "europe european germany austria switzerland france spain italy excel whatsapp google instagram facebook linkedin email internet christmas easter dear hello subject regards".split())
+
+
+# a limit: "max 80 words", "about 40 words", "30 of 50 characters", "half a page"
+UNIT = r"(words?|w\u00f6rter|worte|mots|palabras|parole|woorden|characters?|chars?|zeichen|caract\u00e8res|caracteres|caratteri|tekens)\b"
+LIMIT = re.compile(rf"(?<![\w.,/-])(\d{{1,3}}(?:[.,']\d{{3}})+|\d+|twenty|thirty|forty|fifty|sixty|eighty|a hundred)[ -]?{UNIT}|\b(half a page|half-page)\b", re.I)
+ATMOST = r"max\w*\.?|limit\w*(?: is| of)?|at most|up to|under|below|within|(?:no|not) (?:more|longer) than|(?:less|fewer|shorter) than"
+ABOUT = r"about|around|roughly|approx\w*\.?|circa|ca\.?|like|~|\u2248"
+BARE = re.compile(rf"\b(?:{ATMOST})\W{{0,2}}(\d+)\b(?![ -]?{UNIT})", re.I)
+LABEL = re.compile(r"\s*(?:>\s*)?(?:[-*]\s+|\d+[.)]\s+)?(?:#{1,6}\s+(?P<h>.+)|\*\*(?P<b>[^*]+)\*\*:?(?P<p>\s*\([^)]*\))?:?(?P<rest>.*)|(?P<t>[^.!?|*]{3,90}(?::|\)))\s*)$")
 
 
 UMLAUT = str.maketrans({"a": "ae", "o": "oe", "u": "ue"})
@@ -191,11 +202,14 @@ class Files:
         steps |= {(int(v), "d") for v in re.findall(r"(?m)\| (\d\d)\s*$", self.all)} if re.search(r"(?i)within days|terms|due", self.all) else set()
         self.years = {k[0] for k in self.days if k[0]} | {y for y in map(int, re.findall(r"(?<![\w.,/-])20\d\d(?![\w/]|[.,]\d|-\d)", self.all)) if len(self.all) < 50_000 and y < 2050}
         pairs = [(x, m, d) for t in self.texts.values() for x, m, d in weekdays(t)]
+        self.after, self.last = 0, None
         self.sure = bool(self.years) or bool(pairs)  # only then can a weekday be wrong
         if not self.years:  # "today is Monday 9 November": the years in which that is true
             self.years = {y for y in range(2020, 2040) if all(weekday(y, m, d) in (None, x) for x, m, d in pairs)} if pairs else {date.today().year, date.today().year + 1}
         else:
-            self.years |= {max(self.years) + 1}
+            self.after = max(self.years) + 1
+            self.last = max((date(y, m, d) for y, m, d in self.days if y and weekday(y, m, d)), default=None)
+            self.years |= {self.after}
         for y, m, d in [(k[0] or max(self.years), *k[1:]) for k in self.days] if len(self.days) < 3000 else []:
             for n, u in steps:
                 for sign in (1, -1):
@@ -227,6 +241,11 @@ class Files:
                 self.yours.append(f"{m[0].strip()} starts from {odd[0]}")
             elif m:
                 self.numbers |= values(m[2].lstrip("-"))
+
+    def near_years(self, month: int, day: int) -> set[int]:
+        """The years a day without a year can be in. The one after their last only when that is less than ten months after their last day."""
+        far = self.last and weekday(self.after, month, day) and (date(self.after, month, day) - self.last).days > 300
+        return self.years - {self.after} if far else self.years
 
     def slip(self, said: str) -> str:
         """The number of theirs that this one was meant to be: two digits changed over or one that is wrong, missing or doubled. Only long exact numbers:
@@ -288,13 +307,13 @@ def check(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
             if any(c <= a and b <= e and (a, b) != (c, e) for c, e in here):
                 continue
             day, said = DAY.search(rest[:a]), m[0].strip(" .,")
-            real = {w for w in (weekday(yy, mo, d) for yy in ({y} if y else f.years)) if w}
+            real = {w for w in (weekday(yy, mo, d) for yy in ({y} if y else f.near_years(mo, d))) if w}
             if not real:
                 fix.append((f"there is no {said}", no))
             elif day and (y or f.sure) and not any(w.startswith(day[1].lower()) for w in real):
                 fix.append((f"{said} is a {' or '.join(sorted(w.title() for w in real))}{f' in {y}' if y else ''}, not a {day[0].strip(' ,.')}", no))
             elif not {(y, mo, d), (None, mo, d)} & f.days and (y or not any(k[1:] == (mo, d) for k in f.days)):
-                own.append(said + (f" ({max(real).title()})" if len(real) == 1 and not day and (y or f.sure) else ""))
+                own.append(said + (f" ({max(real).title()})" if len({weekday(y or k, mo, d) for k in f.years}) == 1 and not day and (y or f.sure) else ""))
         for a, b in here:
             rest = rest[:a] + " " * (b - a) + rest[b:]
         for m in SUM.finditer(rest):
@@ -358,6 +377,107 @@ def check(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
     return fix, own
 
 
+def limits(text: str) -> list[tuple[str, int, str, int, int]]:
+    """Each limit in a text: "at most", "about" or "at least", the number, words or characters or page, where it stands."""
+    out = []
+    for m in LIMIT.finditer(text):
+        before, after = text[max(0, m.start() - 22):m.start()], text[m.end():m.end() + 14]
+        n = 250 if m[3] else int(re.sub(r"\D", "", m[1])) if m[1][0].isdigit() else {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "eighty": 80}.get(m[1].lower(), 100)
+        kind = ("at least" if re.search(r"(?i)\b(?:at least|min(?:imum|\.)?|more than|no less than)\W*$", before) and not re.search(r"(?i)\bno(?:t)? more than\W*$", before) or re.match(r"(?i)\W*(?:min\b|minimum|or more|at least)", after)
+                else "about" if m[3] or re.search(rf"(?i)(?:^|\W)(?:{ABOUT})\s*$", before)
+                else "at most" if re.search(rf"(?i)(?:^|\W)(?:{ATMOST})\W*$", before) or re.match(r"(?i) ?(?:max|or (?:less|fewer)|at most|limit)", after) else "")
+        out.append((kind, n, "page" if m[3] else "characters" if re.match(r"(?i)ch|z|car|t", m[2]) else "words", m.start(), m.end()))
+    if out:
+        out += [("at most", int(m[1]), out[0][2], m.start(), m.end()) for m in BARE.finditer(text)]
+    return out
+
+
+def labelled(draft: str) -> list[tuple[int, str, list[str]]]:
+    """Each text under a label: line, label, its paragraphs. It ends at the next label, line, table or, when it stands in > or ```, with that."""
+    lines, out = draft.splitlines(), []
+    for i, line in enumerate(lines):
+        row = [c.strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
+        m = None if row else LABEL.match(line)
+        if len(row) > 1 and limits(row[0]):
+            out.append((i + 1, row[0].strip("* "), [row[1]]))
+        if not m:
+            continue
+        label, rest = m["h"] or (m["b"] or "") + (m["p"] or "") or m["t"], (m["rest"] or "").strip()
+        if len(rest.split()) > 1:
+            out.append((i + 1, label, [rest]))
+            continue
+        j, text = i + 1, [""]
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        fence, quote = j < len(lines) and lines[j].lstrip().startswith("```"), j < len(lines) and lines[j].lstrip().startswith(">")
+        for x in lines[j + fence:]:
+            x = x.strip()
+            if fence and x.startswith("```") or quote and not x.startswith(">") or not fence and not quote and (re.match(r"[|#`]|([-*_])(?:\s*\1){2,}$", x) or (k := LABEL.match(x)) and (k["b"] or k["h"])):
+                break
+            x = x.lstrip("> ") if quote else x
+            text = [*text, ""] if not x else [*text[:-1], f"{text[-1]} {x}".strip()]
+        if any(text):
+            out.append((i + 1, label, [t for t in text if t]))
+    return out
+
+
+def count(text: list[str], n: int, unit: str) -> int:
+    """Words or characters of a text. Of a line that has to be short only the first paragraph counts, what follows is a note."""
+    short = n <= (200 if unit == "characters" else 30)
+    t = re.sub(r"\*\*|__|`|^[\"\u201c\u201e]|[\"\u201d]$|(?<!\w)[*_]|[*_](?!\w)", "", " ".join(text[:1] if short else text)).strip()
+    return len(t) if unit == "characters" else sum(any(c.isalnum() for c in w) for w in t.split())
+
+
+NO_NAME = set("the for and one line text words word max about with characters their your you what why from this that how short long new page".split())
+
+
+def counted(draft: str, f: Files) -> tuple[list[tuple[str, int]], list[str]]:
+    """Every text with a limit against its real count: what is over it, and what to print. First the limits in their files, then those in its label."""
+    fix, say, texts, asked, over, fits = [], [], labelled(draft), set(), set(), set()
+    own = [limits(label) for _, label, _ in texts]
+    names = [{w for w in words(re.sub(r"\d+", " ", re.sub(r"\(.*", "", label))) if len(w) > 2} - NO_NAME for _, label, _ in texts]
+
+    def hold(i, kind, n, unit, who):
+        no, label, text = texts[i]
+        got = count(text, n, unit)
+        loose = 50 if unit == "page" else {"about": max(5, n * (0.05 if who == "its label" else 0.15)), "": max(2, n * 0.03)}.get(kind, 0)
+        name = " ".join(re.sub(r"\s*\(.*", "", label).strip(" *:,").split())[:60] or label[:60]
+        what, limit = f"{got} {'words' if unit == 'page' else unit}", "about half a page, 250 words" if unit == "page" else f"{kind} {n}".strip()
+        if got >= n if kind == "at least" else got <= n + loose:
+            say.append(f'"{name}": {what}, {limit} ({who})')
+            fits.add((i, unit))
+        elif i not in over:
+            over.add(i)
+            fix.append((f'"{name}" is {what}, {who} says {limit}' + ("" if kind == "at least" else ". Cut it. A note in it belongs above it"), no))
+
+    for file, all_ in f.texts.items():
+        for line in all_.splitlines() if not file.lower().endswith(".csv") else ():
+            found = sorted((x for x in limits(line) if x[0] or line[x[4]:x[4] + 1] == ")" or re.search(r"(?i)\b(?:in|to) $", line[max(0, x[3] - 4):x[3]])), key=lambda x: x[3])
+            for k, (kind, n, unit, a, b) in enumerate(found):
+                stop = re.search(r"[.!?;]\s", line[b:])
+                start, end = found[k - 1][4] if k else 0, min(found[k + 1][3] if k + 1 < len(found) else len(line), b + stop.start() if stop else len(line))
+                near = {}  # the label whose word stands nearest to the limit, when the line has more than half of the words of that label
+                for i, name in enumerate(names):
+                    at = {x: min(abs(a - start - w.end()) if w.end() <= a - start else w.start() + start - b for w in ws) for x in name
+                          if (ws := [w for w in re.finditer(r"[^\W\d_]{3,}", line[start:end]) if (y := fold(w[0])) == x or min(len(x), len(y)) > 3 and (x.startswith(y) or y.startswith(x))])}
+                    if at and len(at) * 2 > len(name):
+                        near[i] = min(at.values())
+                hits = [i for i in near if near[i] == min(near.values())]
+                for i in hits:
+                    if not any(x[2] == unit and (x[1] == n or x[0] == "at most" and kind == "about") for x in own[i]):
+                        hold(i, kind or "at most", n, unit, Path(file).name)
+                if not hits and (n, unit) not in asked | {(x[1], x[2]) for o in own for x in o}:
+                    asked.add((n, unit))
+                    what = "half a page" if unit == "page" else f"{kind or 'at most'} {n} {unit}"
+                    say.append(f'LIMIT nobody counted: "{what}" ({Path(file).name}: {" ".join(line[max(0, a - 50):b + 20].split())}). For a text of yours? Write it into its label')
+    for i, mine in enumerate(own):
+        for kind, n, unit, _, _ in mine:
+            if kind in ("", "about") and (i, unit) in fits:  # it keeps their limit: a count of yours that is a little off costs nobody anything
+                continue
+            hold(i, kind, n, unit, "its label")
+    return fix, list(dict.fromkeys(say))
+
+
 KINDS = {".txt", ".md", ".csv", ".html", ".eml", ".json", ".docx"}
 
 
@@ -415,12 +535,17 @@ def main(argv=None) -> int:
     for _ in range(2):  # a total that is explained in one line is known in the others
         check(draft, f)
     fix, own = check(draft, f)
-    for text, no in fix:
+    long, told = counted(draft, f)
+    for text, no in fix + long:
         seen.setdefault(text, []).append(no)
     for text, lines in list(seen.items())[:40]:
         print("FIX  " + (f"line {', '.join(map(str, dict.fromkeys(lines)))}: " if lines[0] else "") + text)
     if len(seen) > 40:
         print(f"and {len(seen) - 40} more")
+    if done := [x for x in told if not x.startswith("LIMIT")]:
+        print("COUNTED  " + "; ".join(done[:12]))
+    for x in [x for x in told if x.startswith("LIMIT")][:5]:
+        print(show(x))
     own = list(dict.fromkeys(own))
     if own:
         print("YOURS, in none of their files: " + ", ".join(own[:30]) + (f" and {len(own) - 30} more" if len(own) > 30 else "") + ". Each sum right? A price, date or guess of yours: does the answer say that it is yours?")
