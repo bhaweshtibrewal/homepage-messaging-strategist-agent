@@ -1,5 +1,5 @@
 {
-  "description": "Homepage Messaging Strategist Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard. Apache-2.0.",
+  "description": "Homepage Messaging Strategist Agent: a free, open-source AI agent skill for any AI assistant or agent. It writes the message a homepage carries: the block order, the first screen, the capability lines and where each lives, the page set by segment, copy briefs per section, a messaging scorecard. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/homepage-messaging-strategist-agent/",
   "topics": [
     "homepage",
@@ -12,16 +12,13 @@
     "marketing",
     "landing-page",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
