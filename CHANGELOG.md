@@ -2,6 +2,13 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.3
+
+Script fixes only. Each has a test that failed before and passes now.
+
+- Fixed: `first_screen.py` ended the first screen at a tagline set as an h2 right under the heading. It then said there was no line under the heading and no button. A full sentence in that h2 now counts as the line; a short section title such as "How it works" still ends the first screen.
+- Fixed: `homepage_check.py` let "Get started" and "Start now" pass as the first-screen action. Both now count as vague actions that do not say what happens.
+
 ## v0.6.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

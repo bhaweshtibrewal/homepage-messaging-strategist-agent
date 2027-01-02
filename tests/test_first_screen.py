@@ -35,8 +35,11 @@ def test_before_and_after():
     rivals = ["--against", SITE / "rival-one.html", SITE / "rival-two.html"]
     code, text = run(SITE / "before.html", "--what", "repair shop software", *rivals)
     assert code == 1 and "13 words" in text and "3 different buttons" in text and "any of them" in text and "'revenue'" in text, text
+    assert "8 to fix" in text, text
     code, text = run(SITE / "after.html", "--what", "repair shop software", *rivals)
     assert code == 0 and "photograph" in text and "2 of 2 rivals" in text, text
+    # the numbers the worked example and README quote
+    assert "0 to fix" in text and "only you say (not found anywhere on the 2 pages): photograph, worn, part, number, five, stands" in text.lower(), text
 
 
 def test_page_that_needs_javascript_is_not_all_good():
@@ -181,3 +184,21 @@ def test_odd_charset_and_hidden_characters():
             assert "heading:  Bike shop" in run(page(f"<meta charset={name}><h1>Bike shop</h1>" + LONG, d))[1], name
         text = run(page("<title>T\x1b]0;x\x07</title><h1>Bike\u200b \x1b[8mshop\u202e</h1>" + LONG + "<input type=submit value='Go\nAll good\x1b[8m'>", d))[1]
     assert not any(c in text for c in "\x1b\x07\u200b\u202e") and not any(ln.startswith("All good") for ln in text.splitlines()), text
+
+
+def test_a_tagline_in_h2_right_under_the_heading_is_the_line():
+    with tempfile.TemporaryDirectory() as d:
+        p = page("<html><head><title>Repair shop software</title></head><body><h1>Photograph the worn part. Get the part number.</h1>"
+                 "<h2>Repair shop software for bike shops with one to five stands.</h2><button>Try it with a photo of ours</button>"
+                 "<h2>How it works</h2>" + LONG + "</body></html>", d)
+        code, text = run(p)
+        assert "no line under the heading" not in text and "no button" not in text, text
+        assert "line:     Repair shop software for bike shops" in text and "Try it with a photo of ours" in text, text
+
+
+def test_a_section_title_in_h2_under_the_heading_still_ends_the_first_screen():
+    with tempfile.TemporaryDirectory() as d:
+        p = page("<html><head><title>Bike shops</title></head><body><h1>The big claim for every bike shop</h1><h2>How it works</h2>"
+                 + LONG + "<a href='/x'>Learn more</a></body></html>", d)
+        code, text = run(p)
+        assert code == 1 and "no line under the heading" in text and "no button" in text, text

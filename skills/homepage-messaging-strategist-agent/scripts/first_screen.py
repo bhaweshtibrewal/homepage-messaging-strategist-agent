@@ -244,7 +244,9 @@ def first_screen(page):
     out, seen = [page.items[start]], 0
     for kind, text in page.items[start + 1:]:
         seen += len(text.split())
-        if kind in ("h1", "h2") or seen > 150:
+        if kind in ("h1", "h2") and len(out) == 1 and kind != out[0][0] and (len(text.split()) >= 5 or text.rstrip()[-1:] in ".!?"):
+            kind = "text"  # a tagline set as h2 straight under the heading is its line, not the next section
+        elif kind in ("h1", "h2") or seen > 150:
             break
         out.append((kind, text))
     return out

@@ -24,7 +24,7 @@ DEPTHS = {"teach": "routine", "show": "try", "prove": "receipts"}
 GRADES = ["measured", "seen", "said"]
 KINDS = {"first", "routine", "try", "can-do", "receipts", "fit", "paths", "answers", "next"}
 VAGUE_ACTIONS = {"learn more", "read more", "discover", "explore", "find out more", "click here", "get started now",
-                 "submit"}
+                 "get started", "start now", "submit"}
 FAR_OUTCOMES = ["revenue", "profit", "growth", "roi", "valuation", "10x", "bottom line", "market share"]
 ABSTRACT_VISUALS = ["illustration", "abstract", "stock photo", "stock image", "shapes", "gradient blob"]
 HYPE = ["best", "world-class", "seamless", "revolutionary", "next-generation", "cutting-edge", "game-changing",

@@ -223,3 +223,10 @@ def test_cli_exit_codes():
         draft.write_text("The best tool.\n", encoding="utf-8")
         r = run("copy", str(draft), "--json")
         assert r.returncode == 1 and json.loads(r.stdout)[0]["rule"] == "hype"
+
+
+def test_get_started_is_a_vague_action():
+    for vague in ("Get started", "start now"):
+        p = copy.deepcopy(GOOD)
+        p["first_screen"]["action"] = vague
+        assert "vague-action" in rules(p), vague
