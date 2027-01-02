@@ -2,6 +2,10 @@
 
 All notable changes to Homepage Messaging Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.4
+
+- Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.
+
 ## v0.6.3
 
 Script fixes only. Each has a test that failed before and passes now.
